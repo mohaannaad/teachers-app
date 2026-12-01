@@ -154,7 +154,7 @@
             </div>
           </div>
           <button class="icon-btn" data-push="notifications" aria-label="الإشعارات">
-            <svg class="ic"><use href="#i-bell"/></svg><span class="dot-badge">3</span>
+            <svg class="ic"><use href="#i-bell"/></svg><span class="dot-badge" id="bellBadge">3</span>
           </button>
         </header>
 
@@ -169,7 +169,7 @@
                     <img src="https://objectstorage.me-abudhabi-1.oraclecloud.com/p/BieIa4j2mc9ClCAW75V9gb3NGneojB9bUVpCinENwycNXOkUtcqjg70St4Mep2Rs/n/axescotd77mg/b/DB_DOCUMENTS/o/ZYNDICATES/SYN_MEMBERS/1-000.png" alt="" class="logo-img sm" />
                     <div><b>نقابة المعلمين</b><small>كارنيه العضوية الرقمي</small></div>
                   </div>
-                  <span class="pill pill-ok"><i></i>مسدد</span>
+                  <span class="pill pill-ok" id="mcardPill"><i></i>مسدد</span>
                 </div>
                 <div class="mcard-num">
                   <small>رقم القيد</small>
@@ -178,7 +178,7 @@
                 <div class="mcard-bottom">
                   <div><small>الفرعية</small><b>القاهرة</b></div>
                   <div><small>نوع العضوية</small><b>عضو عامل</b></div>
-                  <div><small>صالح حتى</small><b>12/2026</b></div>
+                  <div><small>صالح حتى</small><b id="mcardValid">12/2026</b></div>
                 </div>
                 <span class="mcard-hint"><svg class="ic"><use href="#i-qr"/></svg> اضغط لعرض الـ QR</span>
               </div>
@@ -189,19 +189,11 @@
             </div>
           </div>
 
-          <!-- Renewal alert -->
-          <button class="alert-strip reveal" style="--i:1" data-push="renew">
-            <span class="as-icon"><svg class="ic"><use href="#i-refresh"/></svg></span>
-            <span class="as-text"><b>تجديد اشتراك 2027 متاح الآن</b><small>جدد قبل 31 مارس لتجنب الغرامة</small></span>
-            <svg class="ic as-arrow"><use href="#i-chev-l"/></svg>
-          </button>
+          <!-- Dues / subscription status (rendered by JS) -->
+          <div id="duesStrip" class="reveal" style="--i:1"></div>
 
-          <!-- Quick stats -->
-          <div class="stats reveal" style="--i:2">
-            <div class="stat"><b data-count="4">0</b><small>طلبات نشطة</small></div>
-            <div class="stat"><b data-count="12">0</b><small>إيصالات</small></div>
-            <div class="stat"><b data-count="3">0</b><small>دورات</small></div>
-          </div>
+          <!-- Quick stats (rendered by JS) -->
+          <div class="stats reveal" style="--i:2" id="homeStats"></div>
 
           <!-- Quick services -->
           <div class="sec-head reveal" style="--i:3">
@@ -224,18 +216,7 @@
             <h4>آخر طلباتك</h4>
             <button class="link" data-tab-go="requests">الكل</button>
           </div>
-          <div class="list">
-            <div class="row-card reveal" style="--i:13">
-              <span class="tile"><svg class="ic"><use href="#i-award"/></svg></span>
-              <div class="rc-body"><b>شهادة قيد</b><small>طلب <bdi>#CR-20481</bdi> • 22 نوفمبر</small></div>
-              <span class="pill pill-warn">قيد المراجعة</span>
-            </div>
-            <div class="row-card reveal" style="--i:14">
-              <span class="tile"><svg class="ic"><use href="#i-book"/></svg></span>
-              <div class="rc-body"><b>دورة التعلم الرقمي</b><small>تسجيل <bdi>#TR-7730</bdi> • 18 نوفمبر</small></div>
-              <span class="pill pill-ok">مقبول</span>
-            </div>
-          </div>
+          <div class="list" id="recentList"></div>
           <div class="tab-bottom-space"></div>
         </div>
       </div>
@@ -271,13 +252,14 @@
       <div class="tab" data-tab="requests">
         <header class="page-head">
           <h2>طلباتي</h2>
-          <p>تابع إيصالاتك وشهاداتك ودوراتك</p>
+          <p>تابع إيصالاتك وطلباتك في مكان واحد</p>
         </header>
         <div class="segmented" id="seg">
           <span class="seg-ind"></span>
-          <button class="is-on" data-seg="receipts">إيصالاتي</button>
-          <button data-seg="certs">شهاداتي</button>
-          <button data-seg="courses">كورساتي</button>
+          <button class="is-on" data-seg="receipts">الإيصالات</button>
+          <button data-seg="certs">الشهادات</button>
+          <button data-seg="courses">الدورات</button>
+          <button data-seg="trips">الرحلات</button>
         </div>
         <div class="tab-scroll" id="segBody"><!-- rendered by JS --></div>
       </div>
@@ -330,134 +312,97 @@
       </nav>
     </section>
 
-    <!-- ================= PUSHED (detail) SCREENS ================= -->
-
-    <!-- Renew subscription -->
+    <!-- ================= PUSHED (detail) SCREENS =================
+         Bodies & footers are rendered by app.js (RENDER map) each time the screen opens. -->
     <section class="screen detail" data-screen="renew">
-      <header class="d-head"><button class="icon-btn" data-back><svg class="ic"><use href="#i-chev-r"/></svg></button><h3>تجديد الاشتراك السنوي</h3><span></span></header>
-      <div class="d-body">
-        <div class="steps" data-steps>
-          <div class="step is-on"><i>1</i><span>المستحقات</span></div>
-          <div class="step"><i>2</i><span>الدفع</span></div>
-          <div class="step"><i>3</i><span>التأكيد</span></div>
-        </div>
-        <div class="card reveal" style="--i:0">
-          <div class="card-title"><b>مستحقات عام 2027</b><span class="pill pill-warn">غير مسدد</span></div>
-          <div class="kv"><span>اشتراك العضوية السنوي</span><b>150 ج.م</b></div>
-          <div class="kv"><span>صندوق المعاشات</span><b>60 ج.م</b></div>
-          <div class="kv"><span>صندوق الإعانات</span><b>25 ج.م</b></div>
-          <div class="kv"><span>رسوم خدمة إلكترونية</span><b>10 ج.م</b></div>
-          <div class="kv total"><span>الإجمالي</span><b>245 ج.م</b></div>
-        </div>
-        <h5 class="label-sm reveal" style="--i:1">اختر طريقة الدفع</h5>
-        <div class="radio-list reveal" style="--i:2">
-          <label class="radio-card"><input type="radio" name="pay" checked /><span class="tile"><svg class="ic"><use href="#i-card"/></svg></span><span class="rc-body"><b>بطاقة بنكية</b><small>فيزا / ماستركارد / ميزة</small></span><i class="radio-dot"></i></label>
-          <label class="radio-card"><input type="radio" name="pay" /><span class="tile"><svg class="ic"><use href="#i-receipt"/></svg></span><span class="rc-body"><b>فوري</b><small>ادفع بكود مرجعي من أي منفذ</small></span><i class="radio-dot"></i></label>
-          <label class="radio-card"><input type="radio" name="pay" /><span class="tile"><svg class="ic"><use href="#i-wallet"/></svg></span><span class="rc-body"><b>محفظة إلكترونية</b><small>فودافون كاش، إنستاباي</small></span><i class="radio-dot"></i></label>
-        </div>
-      </div>
-      <div class="d-foot"><div class="foot-total"><small>المبلغ المطلوب</small><b>245 ج.م</b></div><button class="btn btn-primary" data-success="renew">ادفع الآن</button></div>
+      <header class="d-head"><button class="icon-btn" data-back aria-label="رجوع"><svg class="ic"><use href="#i-chev-r"/></svg></button><h3 data-title>تجديد الاشتراك السنوي</h3><span></span></header>
+      <div class="d-body" data-body></div>
+      <div class="d-foot" data-foot hidden></div>
     </section>
-
-    <!-- New batch subscription -->
-    <section class="screen detail" data-screen="new-batch">
-      <header class="d-head"><button class="icon-btn" data-back><svg class="ic"><use href="#i-chev-r"/></svg></button><h3>اشتراك دفعة جديدة</h3><span></span></header>
-      <div class="d-body">
-        <p class="d-intro reveal" style="--i:0">سجّل خريجي الدفعة الجديدة للانضمام للنقابة. املأ البيانات وارفع المستندات المطلوبة.</p>
-        <label class="field reveal" style="--i:1"><span class="field-label">الاسم رباعي</span><span class="field-box"><input type="text" placeholder="كما في بطاقة الرقم القومي" /></span></label>
-        <label class="field reveal" style="--i:2"><span class="field-label">الرقم القومي</span><span class="field-box"><input type="text" inputmode="numeric" maxlength="14" placeholder="14 رقم" /></span></label>
-        <div class="field-row reveal" style="--i:3">
-          <label class="field"><span class="field-label">المؤهل</span><span class="field-box"><select><option>بكالوريوس تربية</option><option>ليسانس آداب وتربية</option><option>دبلوم تربوي</option></select></span></label>
-          <label class="field"><span class="field-label">سنة التخرج</span><span class="field-box"><select><option>2026</option><option>2025</option><option>2024</option></select></span></label>
-        </div>
-        <label class="field reveal" style="--i:4"><span class="field-label">الفرعية</span><span class="field-box"><select><option>القاهرة</option><option>الجيزة</option><option>الإسكندرية</option><option>المنيا</option></select></span></label>
-        <h5 class="label-sm reveal" style="--i:5">المستندات</h5>
-        <div class="uploads reveal" style="--i:6">
-          <button class="upload" data-upload><svg class="ic"><use href="#i-upload"/></svg><span>صورة البطاقة</span></button>
-          <button class="upload" data-upload><svg class="ic"><use href="#i-upload"/></svg><span>شهادة التخرج</span></button>
-          <button class="upload" data-upload><svg class="ic"><use href="#i-upload"/></svg><span>صورة شخصية</span></button>
-        </div>
-      </div>
-      <div class="d-foot"><button class="btn btn-primary btn-block" data-success="new-batch">تقديم الطلب</button></div>
+    <section class="screen detail" data-screen="pay">
+      <header class="d-head"><button class="icon-btn" data-back aria-label="رجوع"><svg class="ic"><use href="#i-chev-r"/></svg></button><h3 data-title>بوابة الدفع</h3><span></span></header>
+      <div class="d-body" data-body></div>
+      <div class="d-foot" data-foot hidden></div>
     </section>
-
-    <!-- Certificate request -->
+    <section class="screen detail" data-screen="receipt">
+      <header class="d-head"><button class="icon-btn" data-back aria-label="رجوع"><svg class="ic"><use href="#i-chev-r"/></svg></button><h3 data-title>الإيصال</h3><span></span></header>
+      <div class="d-body" data-body></div>
+      <div class="d-foot" data-foot hidden></div>
+    </section>
     <section class="screen detail" data-screen="certificate">
-      <header class="d-head"><button class="icon-btn" data-back><svg class="ic"><use href="#i-chev-r"/></svg></button><h3>طلب شهادة</h3><span></span></header>
-      <div class="d-body">
-        <h5 class="label-sm reveal" style="--i:0">نوع الشهادة</h5>
-        <div class="choice-grid reveal" style="--i:1">
-          <label class="choice"><input type="radio" name="ct" checked /><span><svg class="ic"><use href="#i-award"/></svg>شهادة قيد</span></label>
-          <label class="choice"><input type="radio" name="ct" /><span><svg class="ic"><use href="#i-id"/></svg>شهادة عضوية</span></label>
-          <label class="choice"><input type="radio" name="ct" /><span><svg class="ic"><use href="#i-file"/></svg>خطاب لمن يهمه الأمر</span></label>
-          <label class="choice"><input type="radio" name="ct" /><span><svg class="ic"><use href="#i-shield"/></svg>شهادة خبرة</span></label>
-        </div>
-        <label class="field reveal" style="--i:2"><span class="field-label">الجهة الموجّه إليها</span><span class="field-box"><input type="text" placeholder="مثال: مديرية التربية والتعليم" /></span></label>
-        <label class="field reveal" style="--i:3"><span class="field-label">عدد النسخ</span>
-          <span class="stepper"><button type="button" data-step="-1">−</button><b data-step-val>1</b><button type="button" data-step="1">+</button></span>
-        </label>
-        <h5 class="label-sm reveal" style="--i:4">طريقة الاستلام</h5>
-        <div class="radio-list reveal" style="--i:5">
-          <label class="radio-card"><input type="radio" name="dl" checked /><span class="tile"><svg class="ic"><use href="#i-download"/></svg></span><span class="rc-body"><b>نسخة إلكترونية PDF</b><small>خلال 48 ساعة على التطبيق</small></span><i class="radio-dot"></i></label>
-          <label class="radio-card"><input type="radio" name="dl" /><span class="tile"><svg class="ic"><use href="#i-building"/></svg></span><span class="rc-body"><b>استلام من الفرع</b><small>فرع القاهرة الرئيسي</small></span><i class="radio-dot"></i></label>
-        </div>
-      </div>
-      <div class="d-foot"><div class="foot-total"><small>الرسوم</small><b>30 ج.م</b></div><button class="btn btn-primary" data-success="certificate">إرسال الطلب</button></div>
+      <header class="d-head"><button class="icon-btn" data-back aria-label="رجوع"><svg class="ic"><use href="#i-chev-r"/></svg></button><h3 data-title>طلب شهادة</h3><span></span></header>
+      <div class="d-body" data-body></div>
+      <div class="d-foot" data-foot hidden></div>
     </section>
-
-    <!-- Courses -->
-    <section class="screen detail" data-screen="courses">
-      <header class="d-head"><button class="icon-btn" data-back><svg class="ic"><use href="#i-chev-r"/></svg></button><h3>الدورات التدريبية</h3><span></span></header>
-      <div class="d-body" id="coursesList"></div>
+    <section class="screen detail" data-screen="cert-new">
+      <header class="d-head"><button class="icon-btn" data-back aria-label="رجوع"><svg class="ic"><use href="#i-chev-r"/></svg></button><h3 data-title>طلب شهادة جديد</h3><span></span></header>
+      <div class="d-body" data-body></div>
+      <div class="d-foot" data-foot hidden></div>
     </section>
-
-    <!-- Trips -->
+    <section class="screen detail" data-screen="cert-docs">
+      <header class="d-head"><button class="icon-btn" data-back aria-label="رجوع"><svg class="ic"><use href="#i-chev-r"/></svg></button><h3 data-title>مستندات طلب الشهادة</h3><span></span></header>
+      <div class="d-body" data-body></div>
+      <div class="d-foot" data-foot hidden></div>
+    </section>
+    <section class="screen detail" data-screen="cert-pay">
+      <header class="d-head"><button class="icon-btn" data-back aria-label="رجوع"><svg class="ic"><use href="#i-chev-r"/></svg></button><h3 data-title>سداد رسوم الشهادة</h3><span></span></header>
+      <div class="d-body" data-body></div>
+      <div class="d-foot" data-foot hidden></div>
+    </section>
     <section class="screen detail" data-screen="trips">
-      <header class="d-head"><button class="icon-btn" data-back><svg class="ic"><use href="#i-chev-r"/></svg></button><h3>مصايف ورحلات</h3><span></span></header>
-      <div class="d-body" id="tripsList"></div>
+      <header class="d-head"><button class="icon-btn" data-back aria-label="رجوع"><svg class="ic"><use href="#i-chev-r"/></svg></button><h3 data-title>مصايف ورحلات</h3><span></span></header>
+      <div class="d-body" data-body></div>
+      <div class="d-foot" data-foot hidden></div>
     </section>
-
-    <!-- Branches -->
-    <section class="screen detail" data-screen="branches">
-      <header class="d-head"><button class="icon-btn" data-back><svg class="ic"><use href="#i-chev-r"/></svg></button><h3>الفروع</h3><span></span></header>
-      <div class="d-body">
-        <div class="search reveal" style="--i:0"><svg class="ic"><use href="#i-search"/></svg><input type="search" id="branchSearch" placeholder="ابحث باسم المحافظة..." /></div>
-        <div id="branchList"></div>
-      </div>
+    <section class="screen detail" data-screen="trip-apply">
+      <header class="d-head"><button class="icon-btn" data-back aria-label="رجوع"><svg class="ic"><use href="#i-chev-r"/></svg></button><h3 data-title>حجز رحلة</h3><span></span></header>
+      <div class="d-body" data-body></div>
+      <div class="d-foot" data-foot hidden></div>
     </section>
-
-    <!-- My data -->
+    <section class="screen detail" data-screen="trip-request">
+      <header class="d-head"><button class="icon-btn" data-back aria-label="رجوع"><svg class="ic"><use href="#i-chev-r"/></svg></button><h3 data-title>طلب حجز الرحلة</h3><span></span></header>
+      <div class="d-body" data-body></div>
+      <div class="d-foot" data-foot hidden></div>
+    </section>
+    <section class="screen detail" data-screen="courses">
+      <header class="d-head"><button class="icon-btn" data-back aria-label="رجوع"><svg class="ic"><use href="#i-chev-r"/></svg></button><h3 data-title>الدورات التدريبية</h3><span></span></header>
+      <div class="d-body" data-body></div>
+      <div class="d-foot" data-foot hidden></div>
+    </section>
+    <section class="screen detail" data-screen="course-details">
+      <header class="d-head"><button class="icon-btn" data-back aria-label="رجوع"><svg class="ic"><use href="#i-chev-r"/></svg></button><h3 data-title>تفاصيل الدورة</h3><span></span></header>
+      <div class="d-body" data-body></div>
+      <div class="d-foot" data-foot hidden></div>
+    </section>
+    <section class="screen detail" data-screen="course-apply">
+      <header class="d-head"><button class="icon-btn" data-back aria-label="رجوع"><svg class="ic"><use href="#i-chev-r"/></svg></button><h3 data-title>التقديم على الدورة</h3><span></span></header>
+      <div class="d-body" data-body></div>
+      <div class="d-foot" data-foot hidden></div>
+    </section>
+    <section class="screen detail" data-screen="course-request">
+      <header class="d-head"><button class="icon-btn" data-back aria-label="رجوع"><svg class="ic"><use href="#i-chev-r"/></svg></button><h3 data-title>طلب الدورة</h3><span></span></header>
+      <div class="d-body" data-body></div>
+      <div class="d-foot" data-foot hidden></div>
+    </section>
+    <section class="screen detail" data-screen="new-batch">
+      <header class="d-head"><button class="icon-btn" data-back aria-label="رجوع"><svg class="ic"><use href="#i-chev-r"/></svg></button><h3 data-title>طلب قيد عضوية جديدة</h3><span></span></header>
+      <div class="d-body" data-body></div>
+      <div class="d-foot" data-foot hidden></div>
+    </section>
     <section class="screen detail" data-screen="my-data">
-      <header class="d-head"><button class="icon-btn" data-back><svg class="ic"><use href="#i-chev-r"/></svg></button><h3>بياناتي</h3><span></span></header>
-      <div class="d-body">
-        <div class="card reveal" style="--i:0">
-          <div class="card-title"><b>البيانات الشخصية</b></div>
-          <div class="kv"><span>الاسم</span><b>محمد أحمد علي حسن</b></div>
-          <div class="kv"><span>رقم القيد</span><b>501</b></div>
-          <div class="kv"><span>الرقم القومي</span><b>2890••••••••15</b></div>
-          <div class="kv"><span>تاريخ الميلاد</span><b>14/03/1989</b></div>
-          <div class="kv"><span>الهاتف</span><b dir="ltr">010 •••• 4521</b></div>
-        </div>
-        <div class="card reveal" style="--i:1">
-          <div class="card-title"><b>بيانات العضوية</b></div>
-          <div class="kv"><span>النقابة الفرعية</span><b>القاهرة</b></div>
-          <div class="kv"><span>نوع العضوية</span><b>عضو عامل</b></div>
-          <div class="kv"><span>تاريخ القيد</span><b>2014</b></div>
-          <div class="kv"><span>جهة العمل</span><b>مدرسة النصر الإعدادية</b></div>
-          <div class="kv"><span>آخر سداد</span><b>2026</b></div>
-        </div>
-      </div>
+      <header class="d-head"><button class="icon-btn" data-back aria-label="رجوع"><svg class="ic"><use href="#i-chev-r"/></svg></button><h3 data-title>بياناتي</h3><span></span></header>
+      <div class="d-body" data-body></div>
+      <div class="d-foot" data-foot hidden></div>
     </section>
-
-    <!-- Notifications -->
+    <section class="screen detail" data-screen="branches">
+      <header class="d-head"><button class="icon-btn" data-back aria-label="رجوع"><svg class="ic"><use href="#i-chev-r"/></svg></button><h3 data-title>الفروع</h3><span></span></header>
+      <div class="d-body" data-body></div>
+      <div class="d-foot" data-foot hidden></div>
+    </section>
     <section class="screen detail" data-screen="notifications">
-      <header class="d-head"><button class="icon-btn" data-back><svg class="ic"><use href="#i-chev-r"/></svg></button><h3>الإشعارات</h3><span></span></header>
-      <div class="d-body">
-        <div class="notif unread reveal" style="--i:0"><span class="tile"><svg class="ic"><use href="#i-refresh"/></svg></span><div><b>بدء تجديد اشتراكات 2027</b><p>يمكنك الآن تجديد اشتراكك إلكترونياً من التطبيق.</p><small>منذ ساعتين</small></div></div>
-        <div class="notif unread reveal" style="--i:1"><span class="tile"><svg class="ic"><use href="#i-book"/></svg></span><div><b>تم قبولك في دورة التعلم الرقمي</b><p>تبدأ الدورة يوم 1 ديسمبر بمقر النقابة.</p><small>أمس</small></div></div>
-        <div class="notif unread reveal" style="--i:2"><span class="tile"><svg class="ic"><use href="#i-sun"/></svg></span><div><b>فتح باب حجز المصايف</b><p>أماكن محدودة في مرسى مطروح ورأس البر.</p><small>منذ 3 أيام</small></div></div>
-        <div class="notif reveal" style="--i:3"><span class="tile"><svg class="ic"><use href="#i-receipt"/></svg></span><div><b>تم استلام دفعتك</b><p>إيصال رقم RC-11902 بقيمة 220 ج.م.</p><small>الأسبوع الماضي</small></div></div>
-      </div>
+      <header class="d-head"><button class="icon-btn" data-back aria-label="رجوع"><svg class="ic"><use href="#i-chev-r"/></svg></button><h3 data-title>الإشعارات</h3><span></span></header>
+      <div class="d-body" data-body></div>
+      <div class="d-foot" data-foot hidden></div>
     </section>
 
     <!-- Success -->
@@ -482,6 +427,7 @@
       <div class="sheet-content" id="sheetContent"></div>
     </div>
     <div class="toast" id="toast"></div>
+    <input type="file" id="filePicker" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" hidden />
 
   </div>
 </div>
